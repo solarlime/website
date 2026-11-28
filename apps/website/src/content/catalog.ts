@@ -80,6 +80,9 @@ const INVARIANTS = {
     'venue.mapUrl',
     'venue.coordinates',
     'registrationUrl',
+    'networklyUrl',
+    'networklyFormUrl',
+    'timepadWidget',
     'streamUrl',
     'recordingUrl',
     'vkPhotosUrl',
@@ -97,7 +100,7 @@ const INVARIANTS = {
   organizers: ['status', 'photo', 'contacts'],
   reviews: ['category', 'speaker', 'photo', 'gallery[].image'],
   faq: ['order'],
-  documents: [],
+  documents: ['form'],
   pages: ['telegramUrl', 'questionTag', 'decor'],
 } as const;
 

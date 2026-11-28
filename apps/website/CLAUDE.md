@@ -16,6 +16,7 @@ Decisions: `specs/001-blog-like-architecture.md`, `adr/001-*.md`, `adr/002-*.md`
 src/
 ├── i18n/       # config.ts (locales), ui.ts (UI dictionary, ru is the source), URL helpers
 ├── content/    # catalog.ts (relations + validation), archive.ts + archive-filter.ts (lists), format.ts, markdown-safety.ts
+├── forms/      # config.ts (bot URLs, sitekey), delivery.ts, payload.ts, form.client.ts: the forms of spec 010
 ├── seo/        # pages.ts (public pages), og.ts (card input), jsonld.ts (schema.org), sitemap.ts (sitemap + robots)
 ├── layouts/    # BaseLayout: canonical, hreflang, og/twitter tags
 ├── pages/      # [...locale]/ (home, events, talks, speakers, search), og/ and avatars/ (images),
@@ -46,7 +47,7 @@ scripts/        # check-seo, seo-checks (SEO gate over dist), new-entry (new:* g
   `vars.layout.*` only where the value grows with width.
 - **Import `@moscowcss/fonts` once** at the page/layout root (side-effect CSS).
 - `astro.config.mjs` registers the **vanilla-extract Vite plugin** and the
-  `markdownSafety` integration — keep both. The plugin
+  `markdownSafety` and `markdownTypography` integrations — keep all three. The plugin
   (`src/content/markdown-safety.ts`) fails the build on raw HTML in content and on
   any `href`/`src` that is not `https:`/`mailto:` after URL resolution. Check
   stays on the parsed tree (hast), never regexes over the source.
@@ -57,6 +58,14 @@ scripts/        # check-seo, seo-checks (SEO gate over dist), new-entry (new:* g
   or unchanged content keeps the old HTML and the old parsed frontmatter locally: an entry is re-parsed only
   when its file changes, and a dev server running during the schema change caches it without the new fields
   (CI starts clean).
+- **Typography** (`src/content/typography.ts`, Typograf): every text node of a content Markdown body is
+  typographed in its file's language (`ru` with `en-US` rules for Latin words, `en`): non-breaking space after
+  short words (prepositions and conjunctions stay with the next word, also before a link), dashes, «ёлочки»
+  in Russian, ellipsis. Text in `code`, `pre`, `kbd` is left alone. Rules that harm text about CSS (decimal
+  comma, fractions, math signs, ISO dates, phone numbers, keyboard-layout fixes) are off in `DISABLED_RULES`;
+  edge trimming is off because a node is a piece of a paragraph. Frontmatter strings (titles, names,
+  descriptions) are not typographed on pages; text drawn on images is (`typographText` on the talk cover title and
+  the OG card title and meta), because satori wraps lines itself and would leave a preposition at a line end.
 - `site` is `https://css.moscow`, `trailingSlash: 'always'`: canonical, hreflang
   and internal links are absolute/with a trailing slash.
 - **Content entries** are created with `pnpm new:event | new:talk | new:speaker |
@@ -72,7 +81,12 @@ scripts/        # check-seo, seo-checks (SEO gate over dist), new-entry (new:* g
   `tags` as a `TagPile`; the floating `CallToAction` renders only for an upcoming
   meetup with `registrationUrl` (label `hero.register`, accessible name
   `hero.registerLabel`). To see it, build with `BUILD_NOW` set before that
-  meetup's date. A past meetup has no button; `data-visual="navbar"` captures only
+  meetup's date. An optional `networklyUrl` adds a Networkly registration link to the meetup page
+  (the home page reaches Networkly through the dialog); the button still goes to `registrationUrl`. With `networklyFormUrl` (an embeddable form on
+  networkly.app) or `timepadWidget` (`event`, `customized`) the button opens `RegistrationDialog` instead,
+  tabs Networkly then Timepad (`src/content/registration.ts`); without JS it stays the Timepad link. Networkly
+  lets only `https:` sites frame its forms (`frame-ancestors`), so on the local `http://` preview its tab ends
+  in the failed state: check it on the deployed site. A past meetup has no button; `data-visual="navbar"` captures only
   the sticky top row of the header.
 - **Meetup date** is `date` (a day) + `time` (Moscow time). "Nearest meetup" is
   computed at build time; a meetup stays "upcoming" for 4 hours after its start.
@@ -147,6 +161,7 @@ scripts/        # check-seo, seo-checks (SEO gate over dist), new-entry (new:* g
 - **Speaker guide** (`/speaker-guide/`, a document with `topics` as a `Disclosure`) opens in a new tab from the
   footer and from any content link: `NEW_TAB_PATHS` in `src/content/markdown-safety.ts`, so a reader returns to the
   form or the FAQ.
+- **Forms** (spec 010): a `documents` entry with `form: cfp | feedback | question` (`/cfp/`, `/feedback/`, `/question/`) renders `components/FormPage.astro` under its body; no separate page kind. The logic is in `src/forms/`: `config.ts` is the ONLY place for the bot base URLs, the Turnstile sitekey and the fallback links (placeholders until the bot is deployed), `delivery.ts` (Cloudflare base first, direct base on network error, 8 s timeout or 5xx, same `Idempotency-Key`, never on 4xx; pure, injectable `fetch`), `payload.ts` (validation and request body per form), `form.client.ts` (DOM glue: Turnstile, field errors, current meetup for feedback and questions). Texts are `forms.*` in the dictionary. The form is `hidden` without JavaScript and `noscript` lists where to write. The privacy section for the forms is in `/privacy/`.
 - **Documents** (`documents` collection) render at `/<name>/` via
   `pages/[...locale]/[document].astro` and are public pages in `src/seo/pages.ts`
   (kind `document`, no JSON-LD). The meetup page hides the registration link once

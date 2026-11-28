@@ -372,6 +372,9 @@ src/
 | `tags` | нет | Темы митапа, они падают плашками в верхней части главной: `- "popover api"`. Тему с решёткой пишут в кавычках: `"#вопрос_спикеру"`. Список переводится вместе с текстом, в `en` свои формулировки. Нет тем — нет плашек. |
 | `passportRequired` | да | `true`, если вход по паспорту. |
 | `registrationUrl` | нет | Ссылка на регистрацию. |
+| `networklyUrl` | нет | Страница события в Networkly: ссылка на странице митапа и запасная ссылка во вкладке Networkly окна регистрации. Плавающая кнопка всё равно ведёт на `registrationUrl`. |
+| `networklyFormUrl` | нет | Форма Networkly для встраивания (`https://networkly.app/register/<номер>/embedded`). С ней или с `timepadWidget` кнопка «position: в зале» открывает окно с вкладками Networkly и Timepad. |
+| `timepadWidget` | нет | Виджет Timepad в том же окне: `event` — номер события (из ссылки Timepad), `customized` — номер настроек оформления (`data-timepad-customized` из кода виджета). |
 | `streamUrl` | нет | Ссылка на трансляцию. Пока её нет, поле не пишут. |
 | `recordingUrl` | нет | Ссылка на запись после митапа. |
 | `vkPhotosUrl` | нет | Фотоальбом митапа ВКонтакте: только `vk.com` или `vk.ru`. Сами фотографии на сайт не копируются. |
@@ -424,6 +427,7 @@ src/
 | `contacts` | нет | `lead` (вступление) и `items`: у каждой карточки `title`, `text` и `links` (`label` + `url`). Ссылка на памятку и чужие сайты открываются в новой вкладке. |
 | `help` | нет | С ним документ свёрстан как страница «Как помочь митапу» (`help.md`): `needs` (`title` и карточки `items`, как у `contacts`, с номерами 01, 02…), `reach` (`title`, `lead` и `items` с `value`, `label`, необязательной `note`: цифры охвата пишутся руками, рядом сайт сам ставит число митапов, докладов и спикеров), `offer` (`title` и пункты `items`), `expect` (что нужно от площадки: `title`, `lead` и пункты `items`), `venues` (`title` и `text`: площадки сайт собирает из митапов и роняет кучей, как темы в Hero) и `contact` (чёрный блок: `title`, `text`, `links`). |
 | `topics` | нет | Раскрывающийся список в конце страницы: `summary` (заголовок) и `items` (пункты, простым текстом). В памятке спикеру это примеры тем. |
+| `form` | нет | `cfp`, `feedback` или `question`: под текстом стоит форма, которая отправляет данные боту сообщества (`cfp.md`, `feedback.md`, `question.md`, спека 010). Одинаковое в языках. Само поведение формы и адреса бота лежат в коде, в `apps/website/src/forms/config.ts`. |
 | `draft` | нет | `true` — черновик. |
 
 ### `partners` — партнёр
@@ -530,7 +534,7 @@ HTML: пояснения пишите в frontmatter строкой с `#`.
 разошлись:
 
 - митап: `date`, `time`, `passportRequired`, `venue.mapUrl`, `venue.coordinates`, `registrationUrl`,
-  `streamUrl`, `recordingUrl`, `vkPhotosUrl`, `diskPhotosUrl`, `partner`, время и `kind` в `schedule`;
+  `networklyUrl`, `networklyFormUrl`, `timepadWidget`, `streamUrl`, `recordingUrl`, `vkPhotosUrl`, `diskPhotosUrl`, `partner`, время и `kind` в `schedule`;
 - доклад: `event`, `speakers`, `time`, `slidesUrl`, `videoUrl`, `cover`;
 - спикер: `photo`, `links`;
 - партнёр: `url`, `handle`, `logo`, `qrUrl`;
